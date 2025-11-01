@@ -1,0 +1,20 @@
+{
+  "Records": [
+    {
+      "messageId": "test-msg-002",
+      "receiptHandle": "test-receipt-handle",
+      "body": "{\"Type\":\"Notification\",\"MessageId\":\"test-sns-002\",\"TopicArn\":\"arn:aws:sns:us-east-1:123456789012:OrderTopic\",\"Subject\":\"New Order Created\",\"Message\":\"{\\\"orderId\\\":\\\"ORD-1234567890-456\\\",\\\"customerId\\\":\\\"CUST-456\\\",\\\"items\\\":[{\\\"productId\\\":\\\"PROD-2\\\",\\\"productName\\\":\\\"Mouse\\\",\\\"quantity\\\":2,\\\"price\\\":29.99},{\\\"productId\\\":\\\"PROD-3\\\",\\\"productName\\\":\\\"Keyboard\\\",\\\"quantity\\\":1,\\\"price\\\":79.99}],\\\"totalAmount\\\":139.97,\\\"shippingAddress\\\":{\\\"street\\\":\\\"456 Oak Ave\\\",\\\"city\\\":\\\"New York\\\",\\\"state\\\":\\\"NY\\\",\\\"zipCode\\\":\\\"10001\\\",\\\"country\\\":\\\"USA\\\"},\\\"status\\\":\\\"PENDING\\\",\\\"createdAt\\\":\\\"2024-01-15T11:00:00.000Z\\\"}\",\"Timestamp\":\"2024-01-15T11:00:00.000Z\",\"MessageAttributes\":{\"orderType\":{\"Type\":\"String\",\"Value\":\"NEW_ORDER\"},\"orderId\":{\"Type\":\"String\",\"Value\":\"ORD-1234567890-456\"}}}",
+      "attributes": {
+        "ApproximateReceiveCount": "1",
+        "SentTimestamp": "1705320000000",
+        "SenderId": "AIDAIT2UOQQY3AUEKVGXU",
+        "ApproximateFirstReceiveTimestamp": "1705320000000"
+      },
+      "messageAttributes": {},
+      "md5OfBody": "test-md5",
+      "eventSource": "aws:sqs",
+      "eventSourceARN": "arn:aws:sqs:us-east-1:123456789012:ShipmentQueue",
+      "awsRegion": "us-east-1"
+    }
+  ]
+}

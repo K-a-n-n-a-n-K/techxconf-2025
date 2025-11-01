@@ -1,0 +1,21 @@
+{
+  "name": "order-service",
+  "version": "1.0.0",
+  "description": "Order Service Lambda - Creates orders and publishes to SNS",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "@aws-sdk/client-sns": "^3.478.0",
+    "dotenv": "^16.6.1"
+  },
+  "keywords": [
+    "aws",
+    "lambda",
+    "microservice",
+    "order"
+  ],
+  "author": "",
+  "license": "MIT"
+}

@@ -1,0 +1,22 @@
+{
+  "name": "inventory-service",
+  "version": "1.0.0",
+  "description": "Inventory Service Lambda - Processes inventory queue and manages stock",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "@aws-sdk/client-sqs": "^3.478.0",
+    "dotenv": "^16.3.1"
+  },
+  "keywords": [
+    "aws",
+    "lambda",
+    "microservice",
+    "inventory",
+    "sqs"
+  ],
+  "author": "",
+  "license": "MIT"
+}

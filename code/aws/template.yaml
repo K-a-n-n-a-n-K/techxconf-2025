@@ -1,0 +1,219 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Microservices Architecture - Order Processing System
+
+Globals:
+  Function:
+    Timeout: 30
+    Runtime: nodejs18.x
+    MemorySize: 256
+    Environment:
+      Variables:
+        AWS_REGION: !Ref AWS::Region
+
+Resources:
+  # SNS Topic for Order Events
+  OrderTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: OrderTopic
+      DisplayName: Order Events Topic
+
+  # SQS Queues
+  NotificationQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: NotificationQueue
+      VisibilityTimeout: 60
+      MessageRetentionPeriod: 345600  # 4 days
+
+  ShipmentQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: ShipmentQueue
+      VisibilityTimeout: 60
+      MessageRetentionPeriod: 345600
+
+  InventoryQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: InventoryQueue
+      VisibilityTimeout: 60
+      MessageRetentionPeriod: 345600
+
+  # SQS Queue Policies
+  NotificationQueuePolicy:
+    Type: AWS::SQS::QueuePolicy
+    Properties:
+      Queues:
+        - !Ref NotificationQueue
+      PolicyDocument:
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: sns.amazonaws.com
+            Action:
+              - sqs:SendMessage
+            Resource: !GetAtt NotificationQueue.Arn
+            Condition:
+              ArnEquals:
+                aws:SourceArn: !Ref OrderTopic
+
+  ShipmentQueuePolicy:
+    Type: AWS::SQS::QueuePolicy
+    Properties:
+      Queues:
+        - !Ref ShipmentQueue
+      PolicyDocument:
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: sns.amazonaws.com
+            Action:
+              - sqs:SendMessage
+            Resource: !GetAtt ShipmentQueue.Arn
+            Condition:
+              ArnEquals:
+                aws:SourceArn: !Ref OrderTopic
+
+  InventoryQueuePolicy:
+    Type: AWS::SQS::QueuePolicy
+    Properties:
+      Queues:
+        - !Ref InventoryQueue
+      PolicyDocument:
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: sns.amazonaws.com
+            Action:
+              - sqs:SendMessage
+            Resource: !GetAtt InventoryQueue.Arn
+            Condition:
+              ArnEquals:
+                aws:SourceArn: !Ref OrderTopic
+
+  # SNS Subscriptions
+  NotificationSubscription:
+    Type: AWS::SNS::Subscription
+    Properties:
+      Protocol: sqs
+      TopicArn: !Ref OrderTopic
+      Endpoint: !GetAtt NotificationQueue.Arn
+      RawMessageDelivery: false
+
+  ShipmentSubscription:
+    Type: AWS::SNS::Subscription
+    Properties:
+      Protocol: sqs
+      TopicArn: !Ref OrderTopic
+      Endpoint: !GetAtt ShipmentQueue.Arn
+      RawMessageDelivery: false
+
+  InventorySubscription:
+    Type: AWS::SNS::Subscription
+    Properties:
+      Protocol: sqs
+      TopicArn: !Ref OrderTopic
+      Endpoint: !GetAtt InventoryQueue.Arn
+      RawMessageDelivery: false
+
+  # Lambda Functions
+  OrderServiceFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: OrderService
+      CodeUri: order-service/
+      Handler: index.handler
+      Description: Creates orders and publishes to SNS
+      Environment:
+        Variables:
+          SNS_TOPIC_ARN: !Ref OrderTopic
+      Policies:
+        - SNSPublishMessagePolicy:
+            TopicName: !GetAtt OrderTopic.TopicName
+      Events:
+        CreateOrder:
+          Type: Api
+          Properties:
+            Path: /orders
+            Method: post
+
+  NotificationServiceFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: NotificationService
+      CodeUri: notification-service/
+      Handler: index.handler
+      Description: Processes notification queue and sends notifications
+      Events:
+        SQSEvent:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt NotificationQueue.Arn
+            BatchSize: 10
+
+  ShipmentServiceFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: ShipmentService
+      CodeUri: shipment-service/
+      Handler: index.handler
+      Description: Processes shipment queue and creates shipments
+      Events:
+        SQSEvent:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt ShipmentQueue.Arn
+            BatchSize: 10
+
+  InventoryServiceFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: InventoryService
+      CodeUri: inventory-service/
+      Handler: index.handler
+      Description: Processes inventory queue and manages stock
+      Events:
+        SQSEvent:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt InventoryQueue.Arn
+            BatchSize: 10
+
+Outputs:
+  OrderApiUrl:
+    Description: API Gateway endpoint URL for Order Service
+    Value: !Sub 'https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/orders'
+
+  OrderTopicArn:
+    Description: ARN of the Order SNS Topic
+    Value: !Ref OrderTopic
+
+  NotificationQueueUrl:
+    Description: URL of the Notification SQS Queue
+    Value: !Ref NotificationQueue
+
+  ShipmentQueueUrl:
+    Description: URL of the Shipment SQS Queue
+    Value: !Ref ShipmentQueue
+
+  InventoryQueueUrl:
+    Description: URL of the Inventory SQS Queue
+    Value: !Ref InventoryQueue
+
+  OrderServiceFunctionArn:
+    Description: ARN of the Order Service Lambda Function
+    Value: !GetAtt OrderServiceFunction.Arn
+
+  NotificationServiceFunctionArn:
+    Description: ARN of the Notification Service Lambda Function
+    Value: !GetAtt NotificationServiceFunction.Arn
+
+  ShipmentServiceFunctionArn:
+    Description: ARN of the Shipment Service Lambda Function
+    Value: !GetAtt ShipmentServiceFunction.Arn
+
+  InventoryServiceFunctionArn:
+    Description: ARN of the Inventory Service Lambda Function
+    Value: !GetAtt InventoryServiceFunction.Arn

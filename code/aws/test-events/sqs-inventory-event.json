@@ -1,0 +1,20 @@
+{
+  "Records": [
+    {
+      "messageId": "test-msg-003",
+      "receiptHandle": "test-receipt-handle",
+      "body": "{\"Type\":\"Notification\",\"MessageId\":\"test-sns-003\",\"TopicArn\":\"arn:aws:sns:us-east-1:123456789012:OrderTopic\",\"Subject\":\"New Order Created\",\"Message\":\"{\\\"orderId\\\":\\\"ORD-1234567890-789\\\",\\\"customerId\\\":\\\"CUST-789\\\",\\\"items\\\":[{\\\"productId\\\":\\\"PROD-1\\\",\\\"productName\\\":\\\"Laptop\\\",\\\"quantity\\\":3,\\\"price\\\":999.99},{\\\"productId\\\":\\\"PROD-4\\\",\\\"productName\\\":\\\"Monitor\\\",\\\"quantity\\\":2,\\\"price\\\":299.99}],\\\"totalAmount\\\":3599.95,\\\"shippingAddress\\\":{\\\"street\\\":\\\"789 Pine Rd\\\",\\\"city\\\":\\\"Seattle\\\",\\\"state\\\":\\\"WA\\\",\\\"zipCode\\\":\\\"98101\\\",\\\"country\\\":\\\"USA\\\"},\\\"status\\\":\\\"PENDING\\\",\\\"createdAt\\\":\\\"2024-01-15T11:30:00.000Z\\\"}\",\"Timestamp\":\"2024-01-15T11:30:00.000Z\",\"MessageAttributes\":{\"orderType\":{\"Type\":\"String\",\"Value\":\"NEW_ORDER\"},\"orderId\":{\"Type\":\"String\",\"Value\":\"ORD-1234567890-789\"}}}",
+      "attributes": {
+        "ApproximateReceiveCount": "1",
+        "SentTimestamp": "1705321800000",
+        "SenderId": "AIDAIT2UOQQY3AUEKVGXU",
+        "ApproximateFirstReceiveTimestamp": "1705321800000"
+      },
+      "messageAttributes": {},
+      "md5OfBody": "test-md5",
+      "eventSource": "aws:sqs",
+      "eventSourceARN": "arn:aws:sqs:us-east-1:123456789012:InventoryQueue",
+      "awsRegion": "us-east-1"
+    }
+  ]
+}

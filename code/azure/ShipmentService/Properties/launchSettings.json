@@ -1,0 +1,9 @@
+{
+  "profiles": {
+    "OrderManagement.ShipmentService": {
+      "commandName": "Project",
+      "commandLineArgs": "--port 7039",
+      "launchBrowser": false
+    }
+  }
+}
